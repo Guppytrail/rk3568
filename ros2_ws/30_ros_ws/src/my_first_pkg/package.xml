@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<!--
+  package.xml = 这个包的“身份证 + 依赖声明”。
+  colcon 靠它发现包、判断构建类型和依赖顺序；ROS2 靠它记录包名和版本。
+-->
+<package format="3">
+  <!-- 包名：必须与目录名、CMake 的 project() 一致；ros2 run 的第一个参数就是它 -->
+  <name>my_first_pkg</name>
+  <version>0.0.1</version>
+  <description>Minimal ROS2 talker/listener package for rebuilding practice.</description>
+  <maintainer email="you@example.com">you</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- 构建工具依赖：本包使用 ament_cmake（CMake 流程），不是 ament_python -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <!-- 编译 + 运行依赖：
+       rclcpp   = C++ ROS2 客户端库（Node / Publisher / spin 等）
+       std_msgs = 标准消息，例如这里用的 std_msgs/msg/String -->
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <depend>my_force_msgs</depend>
+  <exec_depend>rclpy</exec_depend>
+
+  <!-- 告诉 colcon：构建类型是 ament_cmake（会调用 CMakeLists.txt） -->
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

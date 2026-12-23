@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <!-- 消息接口包：只定义消息，不放节点 -->
+  <name>my_force_msgs</name>
+  <version>0.0.1</version>
+  <description>Minimal force/torque message contract for learning.</description>
+  <maintainer email="you@example.com">you</maintainer>
+  <license>Apache-2.0</license>
+
+  <!-- ament_cmake 负责构建；rosidl_default_generators 负责从 .msg 生成 C++/Python 代码 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>rosidl_default_generators</buildtool_depend>
+
+  <!-- .msg 里用了 std_msgs/Header，所以依赖 std_msgs -->
+  <depend>std_msgs</depend>
+
+  <!-- 生成的消息类型运行时需要的库 -->
+  <exec_depend>rosidl_default_runtime</exec_depend>
+
+  <!-- 告诉 ROS2：这是接口包，以便被正确发现 -->
+  <member_of_group>rosidl_interface_packages</member_of_group>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

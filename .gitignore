@@ -1,0 +1,18 @@
+# colcon build outputs
+ros2_ws/30_ros_ws/build/
+ros2_ws/30_ros_ws/install/
+ros2_ws/30_ros_ws/log/
+
+# Python
+__pycache__/
+*.pyc
+
+# runtime data
+ros2_ws/90_data/*
+!ros2_ws/90_data/README.md
+
+# local archives / OS noise
+*.tar.gz
+*.zip
+.DS_Store
+Thumbs.db
