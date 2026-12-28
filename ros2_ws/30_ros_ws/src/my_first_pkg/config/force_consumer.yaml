@@ -1,0 +1,4 @@
+# force_consumer.py 的参数（默认值；R5 由 launch 传入）
+/**:
+  ros__parameters:
+    health_timeout_s: 1.0

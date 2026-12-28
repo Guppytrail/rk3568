@@ -1,0 +1,7 @@
+# force_monitor.py 的参数（默认值；R5 由 launch 传入）
+/**:
+  ros__parameters:
+    stale_timeout_s: 0.5
+    stamp_timeout_s: 0.2
+    stamp_future_tolerance_s: 0.1
+    expected_rate_hz: 100.0

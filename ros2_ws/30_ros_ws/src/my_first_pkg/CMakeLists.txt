@@ -46,4 +46,8 @@ install(PROGRAMS
 )
 
 # 注册 ament 包：生成 CMake 配置 / 环境脚本等。必须放在最后。
+install(DIRECTORY config
+  DESTINATION share/${PROJECT_NAME}
+)
+
 ament_package()

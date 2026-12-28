@@ -1,0 +1,12 @@
+# sensor_sim.py 的参数（默认值；R5 由 launch 传入）
+/**:
+  ros__parameters:
+    rate_hz: 100.0
+    frame_id: force_sensor
+    force_z_base: 10.0
+    force_z_amplitude: 0.5
+    force_z_frequency_hz: 0.5
+    drop_every_n: 0
+    duplicate_every_n: 0
+    nan_every_n: 0
+    stamp_delay_s: 0.0
