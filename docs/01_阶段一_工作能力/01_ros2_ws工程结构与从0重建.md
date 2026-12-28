@@ -70,16 +70,16 @@ EtherCAT 支线（本轮 SOEM 先不看）：`eth1 → SOEM → my_ethercat_io �
 | R2 | `my_first_pkg`：package.xml / CMakeLists / talker.cpp / listener.cpp | 第一次编译；两终端 `ros2 run` 能收发 |
 | R3 | `my_force_msgs` 契约 + `sensor_sim.py`（100Hz/参数/故障注入） | `/force_raw` ~100Hz |
 | R4 | `force_monitor` + `force_consumer` + healthcheck | healthy=True；故障时门控生效 |
-| R5 | launch、YAML 参数、单测、`build.sh`/`test.sh` | 一条 launch 起三节点；tests 通过 |
+| R5 | launch、YAML 参数、单测、`build_ws.sh`/`run_tests.sh` | 一条 launch 起三节点；tests 通过 |
 | R6 | systemd `sensor-chain.service`（`ExecStartPre sleep 15`） | enabled/active；重启后 healthcheck True |
 | R7 | `my_robot_description` → `my_ros2_control_demo` → `my_camera` → `my_ethercat_io`（SOEM 暂缓） | 各支线单跑 |
 | R8 | 系统层 IgH 1.6.8 + 1kHz 应用 | PDO/WKC/DC 实测（不在 ros2_ws 目录） |
 
-### 当前：R5 已完成，下一步 R6
+### 当前：R6 已完成，下一步 R7
 
-R1：`setup_env.sh`；R2：talker/listener（R5 后拆到 `my_learning_examples`）；R3：`my_force_msgs` + `sensor_sim.py`；R4：`force_monitor` → `/force_health`、`force_consumer` → `/force_used`、故障注入、`healthcheck.sh`；R5：launch / YAML / `build_ws.sh` / `run_tests.sh` / 3 个测试。
+R1–R5 已完成；R6：`60_services/sensor-chain.service.in` + `install_sensor_service.sh`，`sensor-chain.service` active + enabled，`ExecStartPre sleep 15`，重启板子后 3 节点自动恢复，`healthcheck.sh` EXIT=0，`/force_used` 正常，`NRestarts=0`。
 
-R5 后：`50_scripts` 按 brain 风格分为 `build_ws.sh`、`bringup/`、`healthcheck/`、`test/`；`my_first_pkg` 只保留主链，教学示例在独立包 `my_learning_examples`。下一步 R6：`sensor-chain.service`。
+下一步 R7：`my_robot_description` → `my_ros2_control_demo` → `my_camera` → `my_ethercat_io`（SOEM 暂缓）。
 ## 六、备份与恢复
 
 ```text

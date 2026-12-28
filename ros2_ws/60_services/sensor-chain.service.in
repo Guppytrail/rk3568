@@ -1,0 +1,30 @@
+# ============================================================
+# sensor-chain.service.in — systemd 单元模板（R6）
+# 占位符：@ROS2_WS@，由 install_sensor_service.sh 用 sed 替换
+# 安装目标：/etc/systemd/system/sensor-chain.service
+# ============================================================
+
+[Unit]
+Description=ROS2 sensor chain (simulated force + health monitor + consumer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=@ROS2_WS@
+Environment=ROS2_WS=@ROS2_WS@
+Environment=HOME=/root
+
+# 启动前等 15s：留给开机后 WiFi/DDS 初始化，避免一上来就出现假 missing
+ExecStartPre=/usr/bin/sleep 15
+
+# 入口脚本自己 source 40_config/setup_env.sh，然后 exec ros2 launch
+ExecStart=/usr/bin/bash @ROS2_WS@/50_scripts/bringup/start_sensor_health.sh
+
+Restart=on-failure
+RestartSec=2s
+KillSignal=SIGINT
+TimeoutStopSec=10s
+
+[Install]
+WantedBy=multi-user.target

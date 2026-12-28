@@ -65,7 +65,8 @@ ros2 topic echo /force_used --once
 - `colcon build` 把包安装到 `30_ros_ws/install`，不是 `/opt`；
 - `--symlink-install`：Python/launch/config 走软链接；C++ 仍需重编；
 - 新终端/systemd 不继承环境，入口脚本必须 source `setup_env.sh`；
-- R6 的 `sensor-chain.service` 将调用 `50_scripts/bringup/start_sensor_health.sh`；
+- 已安装的 `sensor-chain.service`（模板 `60_services/sensor-chain.service.in`）调用 `50_scripts/bringup/start_sensor_health.sh`；
+- 常用：`systemctl status sensor-chain.service`、`journalctl -u sensor-chain.service -n 50`；
 - 服务不继承 SSH 终端环境，脚本内部会 source `setup_env.sh`；
 - `build_ws.sh` / `test/run_tests.sh` 手动或 CI 用；`healthcheck.sh` 可配 `ExecStartPre`/timer。
 
@@ -83,3 +84,10 @@ install/
   <pkg>/share/<pkg>/           ros2 launch、get_package_share_directory 找 launch/config
   <msg_pkg>/include|lib|local/lib/python3.10/dist-packages/   消息绑定
 ```
+
+## systemd 服务（R6）
+
+- 单元：`/etc/systemd/system/sensor-chain.service`（由 `60_services/sensor-chain.service.in` 渲染）；
+- `ExecStartPre=/usr/bin/sleep 15`，`Restart=on-failure`，`KillSignal=SIGINT`；
+- `systemctl is-enabled sensor-chain.service` → enabled；`systemctl is-active` → active；
+- 改 unit/安装：`sudo bash 60_services/install_sensor_service.sh`。
