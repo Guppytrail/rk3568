@@ -36,7 +36,7 @@ EtherCAT 支线（本轮 SOEM 先不看）：`eth1 → SOEM → my_ethercat_io �
 | `60_services/` | systemd unit 模板与安装脚本 | 从“手动跑”走向“开机自启” |
 | `90_data/` | 日志、rosbag 等运行数据 | 不进版本管理 |
 
-## 三、7 个包与职责（重建后要回来）
+## 三、包与职责
 
 | 包 | 职责 | 关键点 |
 |---|---|---|
@@ -75,14 +75,11 @@ EtherCAT 支线（本轮 SOEM 先不看）：`eth1 → SOEM → my_ethercat_io �
 | R7 | `my_robot_description` → `my_ros2_control_demo` → `my_camera` → `my_ethercat_io`（SOEM 暂缓） | 各支线单跑 |
 | R8 | 系统层 IgH 1.6.8 + 1kHz 应用 | PDO/WKC/DC 实测（不在 ros2_ws 目录） |
 
-### 当前：R3 已完成，下一步 R4
+### 当前：R5 已完成，下一步 R6
 
-R1/R2：`setup_env.sh` + 空 colcon、`my_first_pkg` talker/listener 已通过；R3：用户写了 `my_force_msgs` 消息包并改了 `my_first_pkg` 依赖，AI 补 `sensor_sim.py`；`colcon build` 通过。
+R1：`setup_env.sh`；R2：talker/listener（R5 后拆到 `my_learning_examples`）；R3：`my_force_msgs` + `sensor_sim.py`；R4：`force_monitor` → `/force_health`、`force_consumer` → `/force_used`、故障注入、`healthcheck.sh`；R5：launch / YAML / `build_ws.sh` / `run_tests.sh` / 3 个测试。
 
-R3 验收：`/force_raw` ≈ 100Hz（100.017/99.992/100.015/99.993，window 100，min 9ms / max 11ms）；`ros2 topic info -v` → BEST_EFFORT + VOLATILE；echo → frame_id=force_sensor、data_no=1241、fz=10.4801、fx/fy/mx/my/mz=0。
-
-R4：`force_monitor` → `/force_health`，`force_consumer` 健康门控 → `/force_used`；补故障注入并验证。
-
+R5 后：`50_scripts` 按 brain 风格分为 `build_ws.sh`、`bringup/`、`healthcheck/`、`test/`；`my_first_pkg` 只保留主链，教学示例在独立包 `my_learning_examples`。下一步 R6：`sensor-chain.service`。
 ## 六、备份与恢复
 
 ```text

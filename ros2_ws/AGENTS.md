@@ -8,3 +8,5 @@
 - 新增模块必须同时更新 `00_docs/architecture.md` 和包 README；
 - 不放入内部资料、账号、IP、凭据；
 - 验证顺序：单测 → 构建 → launch → 数据链。
+
+- 50_scripts 按用途分类：build_ws.sh 在根，bringup/、healthcheck/、test/；教学示例放独立包，不混主链。

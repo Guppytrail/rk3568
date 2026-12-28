@@ -2,20 +2,22 @@
 
 在 Rockchip RK3568（Ubuntu 22.04、Linux 6.1.118-rt36 PREEMPT_RT、ROS2 Humble）上，从零重建 ROS2 力传感器数据链的学习工程。
 
-本仓库记录 **阶段一：工作能力** 的重建过程：ROS2 工程结构、消息契约、100Hz 仿真力传感器，后续接健康监控、EtherCAT/IgH 与机器人支线。
+仓库记录 **阶段一：工作能力** 的重建过程。目录与脚本组织参考 brain 工程：`50_scripts` 按 `bringup/healthcheck/test` 分类，构建入口为 `build_ws.sh`，教学示例与主链分离。
 
-## 当前进度：R3 已验收
+## 当前进度：R5 已验收
 
 | 关卡 | 内容 | 状态 |
 |---|---|---|
 | R0 | 备份、清空、留文档重建 | ✅ |
 | R1 | `40_config/setup_env.sh` + 空 colcon 工作空间 | ✅ |
-| R2 | `my_first_pkg`：C++ talker / listener | ✅ |
+| R2 | `my_learning_examples`：C++ talker / listener（从 `my_first_pkg` 拆出的教学示例） | ✅ |
 | R3 | `my_force_msgs` + 100Hz `sensor_sim.py` | ✅ |
-| R4 | `force_monitor` + `force_consumer` + healthcheck | 下一步 |
-| R5–R8 | launch/config/测试、systemd、支线、IgH 1kHz | 待做 |
+| R4 | `force_monitor` + `force_consumer` + `healthcheck` | ✅ |
+| R5 | launch / YAML / `build_ws.sh` / 测试 | ✅ |
+| R6 | `sensor-chain.service` systemd | 下一步 |
+| R7–R8 | 支线重建、IgH 1.6.8 + 1kHz 应用 | 待做 |
 
-R3 实测：`ros2 topic hz /force_raw --window 100` → 100.017 / 99.992 / 100.015 / 99.993 Hz（min 9ms，max 11ms）；`/force_raw` 类型 `my_force_msgs/msg/ForceSample`，QoS `BEST_EFFORT + VOLATILE`。
+R5 验收：`build_ws.sh` 构建 3 包通过；`test/run_tests.sh` 3 tests 0 failures；`start_sensor_health.sh` 启动 3 节点、healthcheck `EXIT=0`、`/force_used` 有数据、`sensor_sim` 约 100Hz。
 
 ## 仓库结构
 
@@ -23,35 +25,34 @@ R3 实测：`ros2 topic hz /force_raw --window 100` → 100.017 / 99.992 / 100.0
 docs/      阶段化学习笔记（先看 docs/README.md）
   01_阶段一_工作能力/
   02_阶段二_RK3568本身/
-ros2_ws/   R3 时的工程源码快照（build/install/log 不入库）
-  00_docs/  架构、开发、数据链说明
-  30_ros_ws/src/  my_force_msgs、my_first_pkg 等
-  40_config/setup_env.sh
+ros2_ws/   ROS2 工程
+  00_docs/        架构 / 开发 / 数据链说明
+  30_ros_ws/src/  my_force_msgs、my_first_pkg、my_learning_examples…
+  40_config/      setup_env.sh、host.env
+  50_scripts/     build_ws.sh、bringup/、healthcheck/、test/
+  60_services/    systemd（R6）
 ```
 
-## 在板端跑起 R3（Ubuntu 22.04 + ROS2 Humble）
+## 快速开始（板端，Ubuntu 22.04 + ROS2 Humble）
 
 ```bash
 cd ros2_ws
-export ROS2_WS=$PWD
+source 40_config/setup_env.sh          # 自动按自身位置定位 ROS2_WS，并自动 source host.env
+50_scripts/build_ws.sh
+50_scripts/test/run_tests.sh
+
+50_scripts/bringup/start_sensor_health.sh   # 终端 A：三节点全链
+# 终端 B：
 source 40_config/setup_env.sh
-cd 30_ros_ws
-colcon build --symlink-install
-source ../40_config/setup_env.sh
-
-# 终端 A
-ros2 run my_first_pkg sensor_sim.py
-
-# 终端 B（同样 source 后）
-ros2 topic hz /force_raw
-ros2 topic echo /force_raw --qos-profile sensor_data --once
+50_scripts/healthcheck/healthcheck.sh
+ros2 topic echo /force_health --once
+ros2 topic echo /force_used --once
 ```
 
-说明：`setup_env.sh` 默认工程根是 `$HOME/ros2_ws`；本仓库不是放在这个路径时，先 `export ROS2_WS=<仓库>/ros2_ws`。
+参数在 `ros2_ws/30_ros_ws/src/my_first_pkg/config/*.yaml`；launch 会读取这些 YAML。
 
 ## 边界
 
 - 这是个人学习工程，不是公司项目代码或生产代码；
 - 不包含厂商原厂资料、SDK、内核镜像、备份归档与内部资料；
-- 学习笔记中的旧日期过程档案和本地备份保留在作者本地，不随仓库发布；
-- 目前 R3 是纯仿真数据链；R4–R8 尚待重建，详见 [学习规划与当前进度](docs/01_阶段一_工作能力/00_学习规划与当前进度.md)。
+- 当前是纯仿真数据链（R5）；R6–R8 尚待做，见 [学习规划与当前进度](docs/01_阶段一_工作能力/00_学习规划与当前进度.md)。
