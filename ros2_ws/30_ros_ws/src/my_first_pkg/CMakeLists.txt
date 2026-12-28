@@ -41,6 +41,7 @@ install(TARGETS talker listener DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS
   scripts/sensor_sim.py
   scripts/force_monitor.py
+  scripts/force_consumer.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
