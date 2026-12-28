@@ -21,6 +21,10 @@
   <depend>std_msgs</depend>
   <depend>my_force_msgs</depend>
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
 
   <!-- 告诉 colcon：构建类型是 ament_cmake（会调用 CMakeLists.txt） -->
   <export>

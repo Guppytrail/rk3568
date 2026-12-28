@@ -16,12 +16,13 @@ export ROS2_WS="$WS"
 # 加载 underlay + overlay + ROS_DOMAIN_ID
 source "$WS/40_config/setup_env.sh"
 
-# 停掉 ros2 CLI daemon：避免旧话题图缓存导致刚启动时看不到话题
-ros2 daemon stop >/dev/null 2>&1 || true
-sleep 1
-
-# 最多等 8 秒，读一条 /force_health；超时/读不到不立即退出，后面统一判断
-STATUS="$(timeout 8 ros2 topic echo /force_health --once 2>/dev/null || true)"
+# 不在这里 ros2 daemon stop：daemon 重建时 CLI 可能拿不到话题类型；
+# 直接使用现有话题图读取。最多等 10 秒；读不到再重试一次。
+STATUS="$(timeout 10 ros2 topic echo /force_health --once 2>/dev/null || true)"
+if [ -z "$STATUS" ]; then
+  sleep 1
+  STATUS="$(timeout 10 ros2 topic echo /force_health --once 2>/dev/null || true)"
+fi
 
 # 打印收到的内容，方便人工排查
 echo "$STATUS"
