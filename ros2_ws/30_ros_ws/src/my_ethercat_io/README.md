@@ -1,5 +1,7 @@
 # my_ethercat_io
 
+> 状态：R7 暂缓（仅保留设计说明）。当前目录没有 `package.xml`/源码，不参与 colcon 构建；等 R8 系统层 IgH 1.6.8 + 1kHz 主线完成后再评估 SOEM 桥接。
+
 SOEM 主站到 ROS2 的最小 IO 桥。
 
 ## 接口

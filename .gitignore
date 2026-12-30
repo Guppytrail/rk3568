@@ -2,6 +2,7 @@
 ros2_ws/30_ros_ws/build/
 ros2_ws/30_ros_ws/install/
 ros2_ws/30_ros_ws/log/
+ros2_ws/log/
 
 # Python
 __pycache__/

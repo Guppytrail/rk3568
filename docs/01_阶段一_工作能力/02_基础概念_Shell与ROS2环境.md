@@ -74,7 +74,7 @@ export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-42}" # 默认域号；外部设置了就�
 ## 7. colcon 的第一次 build（R1-2）
 
 ```bash
-cd /root/ros2_ws/30_ros_ws
+cd /root/rk3568/ros2_ws/30_ros_ws
 colcon build --symlink-install --cmake-args -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 ```
 

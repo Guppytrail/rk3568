@@ -1,0 +1,9 @@
+# OV5695 MIPI 相机（RK3568 rkisp，/dev/video0 = rkisp_mainpath）
+# 源：1280x800 NV12 @30fps；GStreamer 内完成逆时针 90° 旋转，输出 800x1280 rgb8。
+# 注意：gscam 2.0.2 默认发布 camera/image_raw 与 camera/camera_info，无需 remap。
+gscam_publisher:
+  ros__parameters:
+    gscam_config: "v4l2src device=/dev/video0 ! video/x-raw,format=NV12,width=1280,height=800,framerate=30/1 ! videoconvert ! videoflip method=counterclockwise ! videoconvert"
+    image_encoding: "rgb8"
+    frame_id: "camera_link"
+    camera_name: "ov5695"

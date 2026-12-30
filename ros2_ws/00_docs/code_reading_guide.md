@@ -2,6 +2,8 @@
 
 > 目标：不是“看 AI 总结”，而是能自己从消息契约追到节点、线程、话题、参数、失败路径。
 > 当前代码是学习版，不是生产代码；重点是架构和工程判断。
+>
+> R7 状态：力传感器主链、模型/控制/相机均已重建；EtherCAT（`my_ethercat_io` / `my_ethercat_io_msgs`）与 `executor_demo.py` / `lifecycle_demo.py` 尚未重建，下面相关条目保留作后续目标，当前目录中不存在。
 
 ## 一、先看全貌（10 分钟）
 
@@ -77,7 +79,7 @@ EtherCAT：STM32 <-> eth1 <-> SOEM <-> my_ethercat_io -> /ethercat_io/state
 - `sensor_sim.py` / `force_monitor.py` / `force_consumer.py` 中的 `qos_profile_sensor_data`；
 - 对照 ROS2 基础资料继续理解。
 
-### 第 4 阶段：EtherCAT 桥接（约 2 小时，C++）
+### 第 4 阶段：EtherCAT 桥接（约 2 小时，C++，R7 暂缓）
 
 - `my_ethercat_io/src/ethercat_io_node.cpp`（176 行）：
   - 构造函数：ec_init / ec_config_init / ec_config_map / OP；
@@ -89,14 +91,14 @@ EtherCAT：STM32 <-> eth1 <-> SOEM <-> my_ethercat_io -> /ethercat_io/state
 - `launch/ethercat_io_health.launch.py`：两节点如何配合；
 - 对照 `00_docs/ethercat_bringup.md` 和 KB EtherCAT 文章。
 
-### 第 5 阶段：模型/控制配置（约 1 小时）
+### 第 5 阶段：模型 / 控制 / 相机（约 1 小时，R7 已重建）
 
-- `my_robot_description/urdf/demo_robot.urdf`：link/joint/origin、fixed vs continuous；
+- `my_robot_description/urdf/demo_robot.urdf`：link/joint/origin、fixed vs continuous、轮轴方向；
 - `launch/description.launch.py` / `display.launch.py`；
-- `my_ros2_control_demo/urdf/diffbot.urdf`：`<ros2_control>` 块；
-- `config/controllers.yaml`；
-- `launch/mock_diffbot.launch.py`：controller_manager + spawner 时序；
-- 对照 ROS2 与 EtherCAT 的通用资料继续理解。
+- `my_ros2_control_demo/urdf/diffbot.urdf`：`<ros2_control>` 块、`mock_components/GenericSystem`；
+- `config/controllers.yaml` 与 `launch/mock_diffbot.launch.py`：controller_manager + spawner 时序、`<controller>.params_file`、`/robot_description` 话题；
+- `my_camera/config/camera.yaml` 与 `launch/camera.launch.py`：GStreamer 管线、gscam 参数、frame 与可选静态 TF；
+- 对照 `00_docs/urdf_tf.md`、`ros2_control.md`、`camera_bringup.md`。
 
 ## 四、每阶段自检问题
 
@@ -124,13 +126,24 @@ EtherCAT：STM32 <-> eth1 <-> SOEM <-> my_ethercat_io -> /ethercat_io/state
 1. mock hardware 在 URDF 哪一段声明？
 2. controller_manager、joint_state_broadcaster、diff_drive_controller 谁加载谁？
 3. 为什么 odom 话题是 /diff_drive_controller/odom？
-4. 换真实电机时，改哪一层、哪些不动？
+4. cmd_vel_timeout 为什么会让车多走 0.5 秒？想精确停车该怎么做？
+5. 本机 2.54 版本为什么要把 `<controller>.params_file` 显式传进去？
+6. 换真实电机时，改哪一层、哪些不动？
+```
+
+读完 URDF/TF 与相机，应该能回答：
+
+```text
+1. 为什么 base_link 下 6 个子 frame 里，两个轮子是动态 TF、其余是静态？
+2. 轮子的 joint origin rpy 和 axis 为什么要这样配？
+3. 为什么相机与 URDF 同跑时，相机 launch 不再发布 base_link→camera_link？
+4. 未标定时 /camera/camera_info 有哪些字段是空的？下游该怎样补？
 ```
 
 ## 五、边读边做的命令
 
 ```bash
-source /root/ros2_ws/40_config/setup_env.sh
+source /root/rk3568/ros2_ws/40_config/setup_env.sh
 ros2 node list
 ros2 topic list -t
 ros2 topic info -v /force_raw

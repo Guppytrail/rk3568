@@ -1,0 +1,28 @@
+# R7 ros2_control + diff_drive_controller 参数
+# 注意：diff_drive_controller 的话题默认在 /diff_drive_controller/ 命名空间下：
+#   /diff_drive_controller/cmd_vel_unstamped  (use_stamped_vel: false)
+#   /diff_drive_controller/odom
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: false
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: ["left_wheel_joint"]
+    right_wheel_names: ["right_wheel_joint"]
+    wheel_separation: 0.29
+    wheel_radius: 0.06
+    wheels_per_side: 1
+    base_frame_id: base_link
+    odom_frame_id: odom
+    enable_odom_tf: true
+    publish_rate: 50.0
+    cmd_vel_timeout: 0.5
+    use_stamped_vel: false

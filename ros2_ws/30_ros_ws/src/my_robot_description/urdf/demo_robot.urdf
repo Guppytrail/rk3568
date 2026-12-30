@@ -1,0 +1,105 @@
+<?xml version="1.0"?>
+<!--
+  R7 最小机器人描述（demo_robot）
+  坐标系：x 向前、y 向左、z 向上；base_link 位于两驱动轮轴线的中点。
+  驱动轮底面与万向轮底面都在 z = -0.10 m。
+  本 URDF 只用于 TF/RViz 展示，没有 collision/inertial；ros2_control 版本见 my_ros2_control_demo。
+-->
+<robot name="demo_robot">
+  <material name="body_blue"><color rgba="0.15 0.25 0.75 1.0"/></material>
+  <material name="sensor_green"><color rgba="0.10 0.70 0.30 1.0"/></material>
+  <material name="sensor_red"><color rgba="0.80 0.10 0.10 1.0"/></material>
+  <material name="lidar_black"><color rgba="0.05 0.05 0.05 1.0"/></material>
+  <material name="wheel_dark"><color rgba="0.12 0.12 0.12 1.0"/></material>
+
+  <!-- 车体中心 -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><box size="0.35 0.25 0.08"/></geometry>
+      <material name="body_blue"/>
+    </visual>
+  </link>
+
+  <!-- 激光雷达：车体上方 0.10 m -->
+  <link name="base_scan">
+    <visual>
+      <geometry><cylinder radius="0.04" length="0.03"/></geometry>
+      <material name="lidar_black"/>
+    </visual>
+  </link>
+  <joint name="base_scan_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_scan"/>
+    <origin xyz="0 0 0.10" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 前向相机：x=0.18 在车体前缘附近 -->
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.04 0.08 0.04"/></geometry>
+      <material name="sensor_green"/>
+    </visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.18 0 0.03" rpy="0 0 0"/>
+  </joint>
+
+  <!-- IMU -->
+  <link name="imu_link">
+    <visual>
+      <geometry><box size="0.03 0.03 0.01"/></geometry>
+      <material name="sensor_red"/>
+    </visual>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 左驱动轮：continuous joint，绕轮轴（y 轴）滚动 -->
+  <link name="left_wheel">
+    <visual>
+      <geometry><cylinder radius="0.06" length="0.03"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel"/>
+    <origin xyz="0 0.145 -0.04" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="10"/>
+  </joint>
+
+  <!-- 右驱动轮 -->
+  <link name="right_wheel">
+    <visual>
+      <geometry><cylinder radius="0.06" length="0.03"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel"/>
+    <origin xyz="0 -0.145 -0.04" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit effort="10" velocity="10"/>
+  </joint>
+
+  <!-- 前万向轮：球心 z=-0.07，球底与驱动轮底面同为 z=-0.10 -->
+  <link name="caster_wheel">
+    <visual>
+      <geometry><sphere radius="0.03"/></geometry>
+      <material name="wheel_dark"/>
+    </visual>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_wheel"/>
+    <origin xyz="0.12 0 -0.07" rpy="0 0 0"/>
+  </joint>
+</robot>
